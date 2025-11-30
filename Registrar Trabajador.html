@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registrar Trabajador </title>
+
+  <!-- SweetAlert2 (mensajes modernos) -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- =====================
+       ESTILOS (todo en un bloque)
+       Cada línea tiene un comentario que explica para qué sirve
+       ===================== -->
+  <style>
+    /* Reseteo básico de caja */
+    * { box-sizing: border-box; } /* hace que paddings no afecten ancho total */
+
+    /* Fondo de la página */
+    body {
+      margin: 0; /* quita margen por defecto del navegador */
+      font-family: 'Poppins', Arial, sans-serif; /* tipografía moderna */
+      background: linear-gradient(180deg,#C7F9CC 0%, #40E0D0 100%); /* degrade azul suave */
+      color: #2C3E50; /* color base del texto */
+    }
+
+    /* Contenedor principal centrado */
+    .container {
+      max-width: 1100px; /* ancho máximo para escritorio */
+      margin: 24px auto; /* centrado horizontal + margen superior */
+      padding: 18px; /* espacio interior */
+    }
+
+    /* Tarjeta blanca que contiene formulario y tabla */
+    .card {
+      background: #007F5F; /* fondo blanco limpio */
+      border-radius: 14px; /* bordes redondeados */
+      box-shadow: 0 10px 30px rgba(10,40,90,0.06); /* sombra suave */
+      overflow: hidden; /* recorta elementos hijos que sobresalgan */
+    }
+
+    /* Layout: formulario arriba + tabla abajo */
+    .top { padding: 18px 22px; }
+    .title { margin: 0 0 8px 0; font-size: 20px; color: #F0F7FA; font-weight:900; font-family: Constantia}
+    .subtitle { margin:0 0 16px 0; color:#FFF100; font-size:13px; }
+
+    /* Formulario con columnas responsivas */
+    form.form-grid {
+      display: grid; /* grid para columnas */
+      grid-template-columns: repeat(4, 1fr); /* 4 columnas en desktop */
+      gap: 12px; /* espacio entre campos */
+    }
+
+     
+
+    /* Cuando pantalla es pequeña, usar 1 columna */
+    @media (max-width:900px){ form.form-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width:540px){ form.form-grid { grid-template-columns: 1fr; } }
+
+    /* Etiqueta general */
+    label.small { font-size:17px; color:yellow; display:block; margin-bottom:6px; }
+
+    /* Campo de texto estandar */
+    .input {
+      width:100%; /* ocupa todo el ancho de la celda */
+      padding:10px 12px; /* espacio interno */
+      border-radius:10px; /* bordes suaves */
+      border:1px solid #AA0000; /* borde azul claro */
+      background:#F0FFFF; /* fondo muy claro */
+      font-size:14px; /* tamaño texto */
+    }
+
+    /* Campo de codigo readonly ocupa 1 columna completa */
+    .col-span-4 { grid-column: span 4; }
+    .col-span-2 { grid-column: span 2; }
+
+    /* Botones del formulario */
+    .actions { display:flex; gap:20px; margin-top:5px; }
+    .btn {
+      padding:10px 14px; border-radius:10px; border:none; cursor:pointer; font-weight:900;font-size:13px;font-family:Arial Black ;
+    }
+    .btn-primary { background: linear-gradient(180deg,#0C4A90,#08346b); color:white; box-shadow:0 8px 18px rgba(12,74,144,0.12); }
+    .btn-ghost { background:#f2f6fb; color:#244a78; border:1px solid #d6e6ff; }
+    .btn-danger { background: linear-gradient(180deg,#ff6b6b,#c62828); color:white; }
+
+    /* Mensajes de ayuda debajo de inputs */
+    .help { font-size:15px; color:#FFF700; display:none; margin-top:6px; }
+
+    /* Tabla y cabecera */
+   
+   =========================================================== */
+.tabla-box {
+    margin-top: 20px;                 /* separación */
+    width: 100%;
+    overflow-x: auto;                 /* SCROLL horizontal en celular */
+}
+
+table {
+    width: 130%;                      /* ancho completo */
+    border-collapse: collapse;        /* elimina espacios entre celdas */
+    font-size: 14px;                  /* tamaño amigable */
+}
+
+th {
+    background: #800020;              /* azul profesional */
+    color: white;
+    padding: 10px;                    /* espacio interno */
+    font-weight: bold;
+
+}
+
+td {
+    padding: 8px;                     /* espacio interno */
+    border-bottom: 1px solid #007F5F;    /* línea separadora */
+    background: #FFFBBB;
+    color: #2B094D;
+    font-weight: 500;
+    font-size: 14px;
+    font-family: cambria;
+}
+
+    /* === Ajuste campo CÓDIGO (más pequeño) === */
+#codigo {
+  max-width: 100px;          /* lo hago más angosto */
+  font-size: 14px;           /* texto más compacto */
+}
+
+/* === Ajuste campo DIRECCIÓN más pequeño === */
+#direccion {
+  max-width: 500px;
+ 
+  font-size: 16px !important;    /* Texto más grande */
+}
+
+/* === Reducir tamaño de los botones === */
+.actions .btn {
+  padding: 6px 12px;         /* antes 10px 14px */
+  font-size: 12px;           /* más pequeño */
+  border-radius: 8px;
+}
+
+/* Botón SALIR más pequeño */
+.btn-volver {
+  width: 120px !important;
+  padding: 8px !important;
+  font-size: 13px !important;
+}
+
+/* GRID PRINCIPAL (2 columnas en PC, 1 columna en celular) */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+/* Columna completa */
+.col-span-4 {
+    grid-column: span 2;
+}
+
+/* INPUTS más modernos */
+.input, 
+.input-apellidos,
+.input-celular,
+.input-dni,
+#clave {
+    width: 100%;
+    height: 55px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 2px solid #ccc;
+    font-size: 1.2rem;
+    background: white;
+}
+
+/* Labels */
+label.small {
+    font-size: 1.1rem;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 5px;
+
+}
+
+/* Input group contraseña */
+.input-group {
+    position: relative;
+    width: 100%;
+}
+
+#clave {
+    padding-right: 40px;
+}
+
+.toggle-pass {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.6rem;
+    color: #0033cc;
+}
+
+/* BOTONES */
+.btn {
+    height: 50px;
+    padding: 10px 0;
+    width: 100%;
+    border-radius: 10px;
+    border: none;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.btn-registrar { background: #004aad; }
+.btn-limpiar   { background: #9db4c0; color:#002244; }
+.btn-eliminar  { background: #d62828; }
+
+/* ---- RESPONSIVE PARA CELULAR ---- */
+@media (max-width: 600px) {
+
+    /* 1 sola columna */
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .col-span-4 {
+        grid-column: span 1;
+    }
+
+    input {
+        font-size: 1.3rem;
+        height: 60px;
+    }
+
+    .toggle-pass {
+        font-size: 1.8rem;
+    }
+
+    /* Botones del mismo tamaño y uno debajo de otro */
+    .botones {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <div class="top">
+      <h2 class="title">Registro de Trabajadores</h2>
+      
+      <!-- FORMULARIO -->
+      <form id="formTrab" class="form-grid" onsubmit="return false;">
+
+    <div class="col-span-4">
+        <label class="small">Código</label>
+        <input id="codigo" class="input" readonly>
+    </div>
+
+    <div>
+        <label class="small">Nombres</label>
+        <input id="nombres" class="input" type="text" placeholder="Nombres completos">
+    </div>
+
+    <div>
+        <label class="small">Apellidos</label>
+        <input id="apellidos" class="input input-apellidos" type="text" placeholder="Apellidos">
+    </div>
+
+    <div>
+        <label class="small">Celular</label>
+        <input id="celular" class="input input-celular" type="text" maxlength="9" inputmode="numeric" placeholder="9 dígitos">
+        <div id="celHelp" class="help">Ingrese 9 números válidos</div>
+    </div>
+
+    <div>
+        <label class="small">DNI</label>
+        <input id="dni" class="input input-dni" type="text" maxlength="8" inputmode="numeric" placeholder="8 dígitos">
+        <div id="dniHelp" class="help">Ingrese 8 dígitos</div>
+    </div>
+
+    <div class="col-span-4">
+        <label class="small">Dirección</label>
+        <input id="direccion" class="input" type="text" placeholder="Dirección">
+    </div>
+
+    <div class="col-span-4 input-group">
+        <input id="clave" type="password" class="input" placeholder="Contraseña">
+        <i id="togglePass" class="toggle-pass fas fa-eye"></i>
+    </div>
+
+</form>
+
+<div class="botones">
+    <button class="btn btn-registrar">Registrar</button>
+    <button class="btn btn-limpiar">Limpiar</button>
+    <button class="btn btn-eliminar">Eliminar seleccionado</button>
+</div>
+
+         <button type="button" class="btn-volver" onclick="window.location.href='login.html'">
+        Salir
+    <style>
+      .btn-volver {
+    margin-top: 15px;
+    width: 100%;
+    padding: 12px;
+    background: #0C4A90;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+    display: block;
+}
+
+.btn-volver:hover {
+    background:red;
+    transform: scale(1.03);
+}
+
+    </style>
+</button>
+
+        </div>
+      </form>
+    </div>
+
+    <!-- TABLA -->
+    <div class="table-wrap">
+      <div class="table-header">
+        
+        <div class="muted">Total: <span id="totalCount">0</span></div>
+        <style>
+          .muted{
+            color:blue;
+           font-size: 20px;
+           font-weight: 800;
+          }
+        </style>
+        
+      </div>
+  
+      <div class="tabla-box">
+         <h2 class="titulo" style="margin-top:25px;">Listado de Trabajadores </h2>
+         <style>
+           h2{
+            color:#123456;
+            font-weight: 800;
+            
+           }
+         </style>
+        <table id="tabla">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombres Y Apellidos</th>
+
+              <th>DNI</th>
+              <th>Celular</th>
+              <th class="small-td">Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+/* ---------------------------
+  Script para registro de trabajadores
+  - autogenera código TRxxx
+  - valida DNI (8) y celular (9)
+  - guarda en localStorage (clave: 'trabajadores')
+  - renderiza tabla #tabla
+  - botones: .btn-registrar, .btn-limpiar, .btn-eliminar
+----------------------------*/
+
+// Referencias (usamos los ids/clases que tienes)
+const codigoEl = document.getElementById('codigo');
+const nombresEl = document.getElementById('nombres');
+const apellidosEl = document.getElementById('apellidos');
+const celularEl = document.getElementById('celular');
+const dniEl = document.getElementById('dni');
+const direccionEl = document.getElementById('direccion');
+const claveEl = document.getElementById('clave');
+
+const btnRegistrar = document.querySelector('.btn-registrar');
+const btnLimpiar   = document.querySelector('.btn-limpiar');
+const btnEliminarSel = document.querySelector('.btn-eliminar');
+
+const tablaBody = document.querySelector('#tabla tbody');
+const totalCount = document.getElementById('totalCount'); // si existe
+
+let editIndex = -1; // si quieres editar, no implementado ahora
+
+// ---------- storage helpers ----------
+function cargarLista(){ 
+  try {
+    return JSON.parse(localStorage.getItem('trabajadores')) || [];
+  } catch(e) {
+    return [];
+  }
+}
+function guardarLista(list){
+  localStorage.setItem('trabajadores', JSON.stringify(list));
+}
+
+// ---------- generar código TR### ----------
+function generarCodigo(){
+  const lista = cargarLista();
+  if(lista.length === 0) return 'TRA001';
+  // Obtener último número intentando desde último elemento
+  let last = lista[lista.length - 1].id_trabajador || lista[lista.length - 1].codigo || '';
+  // extraer números
+  let n = parseInt((last.match(/\d+/)||['0'])[0], 10) || lista.length;
+  n = n + 1;
+  return 'TRA' + String(n).padStart(3, '0');
+}
+
+// ---------- validaciones ----------
+function validarDNI(v){ return /^\d{8}$/.test(v); }
+function validarCel(v){ return /^\d{9}$/.test(v); }
+
+// ---------- render tabla ----------
+function renderTabla(){
+  const lista = cargarLista();
+  tablaBody.innerHTML = '';
+  lista.forEach((t, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${t.id_trabajador || t.codigo || ''}</td>
+      <td>${(t.nombres || '')} ${(t.apellidos||'')}</td>
+      <td>${t.dni || ''}</td>
+      <td>${t.celular || ''}</td>
+      <td class="actions-td">
+        <button class="icon-btn icon-edit" data-i="${i}" title="Editar"><i class="fa fa-pen"></i></button>
+        <button class="icon-btn icon-delete" data-i="${i}" title="Eliminar"><i class="fa fa-trash"></i></button>
+      </td>
+    `;
+    tablaBody.appendChild(tr);
+  });
+  if(totalCount) totalCount.textContent = lista.length;
+  // attach events for edit/delete buttons
+  document.querySelectorAll('.icon-edit').forEach(b => b.addEventListener('click', (e)=> {
+    const idx = parseInt(e.currentTarget.dataset.i,10);
+    editar(idx);
+  }));
+  document.querySelectorAll('.icon-delete').forEach(b => b.addEventListener('click', (e)=> {
+    const idx = parseInt(e.currentTarget.dataset.i,10);
+    confirmarEliminar(idx);
+  }));
+}
+
+// ---------- funciones UI ----------
+function resetForm(){
+  editIndex = -1;
+  codigoEl.value = generarCodigo();
+  nombresEl.value = '';
+  apellidosEl.value = '';
+  celularEl.value = '';
+  dniEl.value = '';
+  direccionEl.value = '';
+  claveEl.value = '';
+  // ocultar mensajes help si los tienes
+  const helps = document.querySelectorAll('.help');
+  helps.forEach(h=>h.style.display='none');
+}
+
+// ---------- confirmar y eliminar ----------
+function confirmarEliminar(index){
+  const lista = cargarLista();
+  const t = lista[index];
+  if(!t) return;
+  // si tienes SweetAlert2 (lo incluiste), usarlo; si no, fallback a confirm()
+  if(window.Swal){
+    Swal.fire({
+      icon:'warning',
+      title: 'Eliminar trabajador',
+      html: `¿Eliminar a <b>${t.nombres || ''} ${t.apellidos || ''}</b>?`,
+      showCancelButton: true,
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#c62828'
+    }).then(res=>{
+      if(res.isConfirmed){
+        lista.splice(index,1);
+        guardarLista(lista);
+        renderTabla();
+        resetForm();
+        Swal.fire({icon:'success', title:'Eliminado', timer:900, showConfirmButton:false});
+      }
+    });
+  } else {
+    if(confirm(`Eliminar a ${t.nombres||''} ${t.apellidos||''}?`)){
+      lista.splice(index,1);
+      guardarLista(lista);
+      renderTabla();
+      resetForm();
+    }
+  }
+}
+
+// ---------- editar (rellena formulario para actualizar) ----------
+function editar(index){
+  const lista = cargarLista();
+  const t = lista[index];
+  if(!t) return;
+  editIndex = index;
+  codigoEl.value = t.id_trabajador || t.codigo || generarCodigo();
+  nombresEl.value = t.nombres || '';
+  apellidosEl.value = t.apellidos || '';
+  celularEl.value = t.celular || '';
+  dniEl.value = t.dni || '';
+  direccionEl.value = t.direccion || '';
+  claveEl.value = t.clave || '';
+  btnRegistrar.textContent = 'Guardar cambios';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ---------- guardar/registrar ----------
+btnRegistrar.addEventListener('click', ()=>{
+  const nombres = nombresEl.value.trim();
+  const apellidos = apellidosEl.value.trim();
+  const dni = dniEl.value.trim();
+  const celular = celularEl.value.trim();
+  const direccion = direccionEl.value.trim();
+  const clave = claveEl.value;
+
+  if(!nombres){ Swal.fire?.({icon:'error', title:'Falta nombre'}); return; }
+  if(!apellidos){ Swal.fire?.({icon:'error', title:'Falta apellidos'}); return; }
+  if(dni && !validarDNI(dni)){ Swal.fire?.({icon:'error', title:'DNI inválido', text:'DNI debe tener 8 dígitos'}); return; }
+  if(celular && !validarCel(celular)){ Swal.fire?.({icon:'error', title:'Celular inválido', text:'Celular debe tener 9 dígitos'}); return; }
+  if(clave && clave.length>0 && clave.length < 3){ Swal.fire?.({icon:'error', title:'Clave muy corta', text:'Mínimo 3 caracteres'}); return; }
+
+  const lista = cargarLista();
+
+  // crear objeto
+  const obj = {
+    id_trabajador: codigoEl.value || generarCodigo(),
+    codigo: codigoEl.value || generarCodigo(),
+    nombres,
+    apellidos,
+    dni,
+    celular,
+    direccion,
+    clave
+  };
+
+  if(editIndex === -1){
+    // evitar duplicados por DNI
+    if(dni && lista.some(x => x.dni === dni)){
+      Swal.fire?.({icon:'error', title:'DNI duplicado', text:'Ya existe un trabajador con ese DNI.'});
+      return;
+    }
+    lista.push(obj);
+    guardarLista(lista);
+    Swal.fire?.({icon:'success', title:'Registrado', timer:900, showConfirmButton:false});
+  } else {
+    // actualizar
+    // evitar duplicado en otro registro
+    if(dni && lista.findIndex((x,idx)=> x.dni === dni && idx !== editIndex) !== -1){
+      Swal.fire?.({icon:'error', title:'DNI duplicado', text:'Otro trabajador tiene ese DNI.'});
+      return;
+    }
+    lista[editIndex] = obj;
+    guardarLista(lista);
+    Swal.fire?.({icon:'success', title:'Actualizado', timer:900, showConfirmButton:false});
+    editIndex = -1;
+    btnRegistrar.textContent = 'Registrar';
+  }
+
+  resetForm();
+  renderTabla();
+});
+
+// ---------- limpiar ----------
+btnLimpiar.addEventListener('click', ()=>{
+  resetForm();
+  btnRegistrar.textContent = 'Registrar';
+});
+
+// ---------- eliminar seleccionado (usa editIndex) ----------
+btnEliminarSel.addEventListener('click', ()=>{
+  if(editIndex === -1){
+    Swal.fire?.({icon:'info', title:'Nada seleccionado', text:'Selecciona un registro para eliminar.'});
+    return;
+  }
+  confirmarEliminar(editIndex);
+});
+
+// ---------- validaciones en tiempo real para dni y celular ----------
+dniEl.addEventListener('input', (e)=>{
+  e.target.value = e.target.value.replace(/\D/g,'').slice(0,8);
+});
+celularEl.addEventListener('input', (e)=>{
+  e.target.value = e.target.value.replace(/\D/g,'').slice(0,9);
+});
+
+// ---------- toggle ojo contraseña (no duplica iconos) ----------
+const togglePass = document.getElementById('togglePass');
+togglePass && togglePass.addEventListener('click', ()=>{
+  if(claveEl.type === 'password'){
+    claveEl.type = 'text';
+    togglePass.classList.remove('fa-eye');
+    togglePass.classList.add('fa-eye-slash');
+  } else {
+    claveEl.type = 'password';
+    togglePass.classList.remove('fa-eye-slash');
+    togglePass.classList.add('fa-eye');
+  }
+});
+
+// ---------- init ----------
+document.addEventListener('DOMContentLoaded', ()=>{
+  resetForm();
+  renderTabla();
+});
+
+
+</script>
+</body>
+</html>

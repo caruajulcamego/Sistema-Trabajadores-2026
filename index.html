@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menú Tipo Yape / Plin</title>
+
+<!-- ICONOS FONT AWESOME -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+/*==========================
+    ESTILOS GENERALES
+==========================*/
+
+/* Quitamos márgenes */
+body {
+    margin: 0; /* Elimina el espacio exterior del body */
+    font-family: 'Poppins', sans-serif; /* Fuente moderna */
+    background: #f2f6ff; /* Fondo suave tipo app */
+}
+
+/* Contenedor principal del menú */
+.menu-container {
+    background: #0066ff; /* Color azul profesional */
+    padding: 12px 5px; /* Espaciado interno */
+    display: flex; /* Alinea los menús en una sola línea */
+    justify-content: space-around; /* Espacio uniforme entre botones */
+    align-items: center; /* Centra verticalmente */
+    position: sticky; /* Se queda pegado arriba */
+    top: 0;
+    z-index: 1000; /* Se mantiene encima de todo */
+}
+
+/* BOTONES DEL MENÚ */
+.menu-btn {
+    display: flex; /* Ícono + texto en línea */
+    flex-direction: column; /* Ícono arriba, texto abajo */
+    align-items: center; /* Centrar todo */
+    justify-content: center;
+    color: white; /* Texto blanco */
+    text-decoration: none; /* Quitar subrayado */
+    width: 80px; /* Ancho uniforme */
+    padding: 5px 0; /* Espaciado interno */
+    transition: 0.3s; /* Animación suave */
+}
+
+/* Íconos */
+.menu-btn i {
+    font-size: 24px; /* Tamaño del ícono */
+    margin-bottom: 5px; /* Separación del texto */
+}
+
+/* Hover (cuando se pasa el dedo/mouse) */
+.menu-btn:hover {
+    transform: scale(1.1); /* Efecto de aumento */
+}
+
+/* Texto debajo del icono */
+.menu-text {
+    font-size: 13px; /* Tamaño del texto */
+    font-weight: 500; /* Semi-bold */
+}
+
+/*==================================
+  SUBMENÚS – SE MUESTRAN HORIZONTAL
+==================================*/
+
+.submenu {
+    display: none; /* Ocultos por defecto */
+    background: #ffffff; /* Fondo blanco */
+    padding: 10px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    position: absolute; /* Aparece flotando */
+    top: 70px; /* Abajo del menú principal */
+    width: 95%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Items del submenú */
+.submenu-item {
+    display: inline-flex; /* En línea, no debajo */
+    align-items: center;
+    padding: 10px 15px;
+    margin: 5px;
+    background: #e9f0ff;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.submenu-item i {
+    margin-right: 8px;
+    color: #0066ff;
+}
+
+/* Hover */
+.submenu-item:hover {
+    background: #d8e6ff;
+}
+
+/* Mostrar submenú al activar */
+.show {
+    display: block !important;
+}
+
+
+.welcome {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0C4A90;
+}
+
+.btn-volver {
+    margin-top: 15px;
+    width: 180px;
+    padding: 14px;
+    background: #FF3333;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .3s;
+    
+}
+
+.btn-volver:hover {
+    background: #005fcc;
+    transform: scale(1.03);
+}
+
+/* ===========================================================
+   SLIDER AUTOMÁTICO
+   =========================================================== */
+
+.slider {
+    width: 90%;
+    max-width: 900px;
+    height: 260px;
+    margin: 25px auto;
+    position: relative;
+    overflow: hidden;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+}
+
+.slide {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity .8s ease;
+}
+
+.slide.active {
+    opacity: 1;
+}
+
+.slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.btn-prev,
+.btn-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.5);
+    border: none;
+    color: white;
+    padding: 12px;
+    font-size: 20px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.btn-prev { left: 12px; }
+.btn-next { right: 12px; }
+
+/* ===========================================================
+   PIE DE PÁGINA
+   =========================================================== */
+
+footer {
+    background: #115522;
+    color: white;
+    text-align: center;
+    padding: 15px;
+    margin-top: 30px;
+}
+
+/* ===========================================================
+   RESPONSIVE (CELULAR)
+   =========================================================== */
+
+@media (max-width: 600px) {
+
+    .header-area {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .menu {
+        flex-direction: column;
+    }
+
+    .slider {
+        height: 200px;
+    }
+
+    .content {
+        margin: 10px;
+        padding: 15px;
+    }
+
+    .btn-volver {
+        width: 50%;
+    }
+}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+    .menu-btn{
+        width: 70px; /* Tamaño más pequeño para celular */
+    }
+}
+</style>
+</head>
+<body>
+
+<!--==========================
+      MENÚ PRINCIPAL
+===========================-->
+<div class="menu-container">
+
+    <a class="menu-btn" onclick="toggleMenu('m1')">
+        <i class="fas fa-user"></i>
+        <span class="menu-text">Trabajadores</span>
+    </a>
+
+    <a class="menu-btn" onclick="toggleMenu('m2')">
+        <i class="fas fa-user"></i>
+        <span class="menu-text">Patrones</span>
+    </a>
+
+    <a class="menu-btn" onclick="toggleMenu('m3')">
+        <i class="fas fa-wallet"></i>
+        <span class="menu-text">Pagos</span>
+    </a>
+
+    <a class="menu-btn" onclick="toggleMenu('m4')">
+        <i class="fas fa-clipboard-list"></i>
+        <span class="menu-text">Reportes</span>
+    </a>
+
+    <a class="menu-btn" onclick="toggleMenu('m5')">
+        <i class="fas fa-cog"></i>
+        <span class="menu-text">Ajustes</span>
+    </a>
+
+</div>
+
+<!--==========================
+      SUBMENÚS
+===========================-->
+
+<div id="m1" class="submenu">
+   <a href="Registrar Trabajador.html" class="submenu-item">
+    <i class="fas fa-user-plus"></i> Registrar
+</a>
+     <a href="buscar-trabajador.html" class="submenu-item">
+         <i class="fas fa-search"></i>Buscar
+     </a>
+</div>
+
+
+<div id="m2" class="submenu">
+   <a href="registrar-patron.html" class="submenu-item">
+    <i class="fas fa-user-plus"></i> Registrar
+</a>
+     <a href="buscar-patron.html" class="submenu-item">
+         <i class="fas fa-search"></i>Buscar
+     </a>
+</div>
+
+<div id="m2" class="submenu">
+    <div class="submenu-item"><i class="fas fa-money-bill"></i>Pagos Hoy</div>
+    <div class="submenu-item"><i class="fas fa-history"></i>Historial</div>
+</div>
+
+<div id="m3" class="submenu">
+    <div class="submenu-item"><i class="fas fa-file-alt"></i>Resumen Diario</div>
+    <div class="submenu-item"><i class="fas fa-chart-line"></i>Estadísticas</div>
+</div>
+
+<div id="m4" class="submenu">
+    <div class="submenu-item"><i class="fas fa-lock"></i>Cambiar Clave</div>
+    <div class="submenu-item"><i class="fas fa-right-from-bracket"></i>Salir</div>
+</div>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="content">
+    <p class="welcome">Bienvenido, <span id="nombreUsuario">Invitado</span> 👋</p>
+
+    <button class="btn-volver" onclick="window.location.href='login.html'">
+    <i class="fas fa-power-off"></i> Cerrar Sesión
+</button>
+
+
+
+
+
+<!-- SLIDER -->
+<div class="slider" id="slider">
+    <div class="slide active"><img src="campo.png"></div>
+    <div class="slide"><img src="campo1.jpg"></div>
+    <div class="slide"><img src="campo2.jpg"></div>
+
+    <button class="btn-prev">❮</button>
+    <button class="btn-next">❯</button>
+</div>
+
+<footer>
+    Sistema de Trabajadores 2026 - Diseñado por Ronal Caruajulca Mego
+    <br>
+    Encuéntranos en las redes sociales
+
+    <!-- CONTENEDOR GENERAL PARA HACERLOS HORIZONTALES -->
+    <div class="footer-icons">
+        
+        <div class="footer-social1">
+           <a href="https://wa.me/51926188249?text=Quiero%20más%20información" target="_blank">
+    <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+        </div>
+
+        <div class="footer-social2">
+            <a href="https://web.facebook.com/ronal.caruajulca.284251" target="_blank">
+    <i class="fa-brands fa-facebook"></i>
+</a>
+</div>
+
+
+        <div class="footer-social3">
+            <a href="https://www.youtube.com/@ronalcaruajulcamego5774" target="_blank">
+    <i class="fa-brands fa-youtube"></i>
+</a>
+ </div>
+
+        <div class="footer-social5">
+           <a href="https://www.tiktok.com/@ronal.caruajulca7" target="_blank">
+  <i class="fa-brands fa-tiktok"></i>
+</a>
+
+        </div>
+        
+    </div>
+</footer>
+
+
+    <style>
+        /* ======= FOOTER PROFESIONAL CON ICONOS ======= */
+footer {
+    background: #19305D;              /* Fondo negro elegante */
+    color: white;                  /* Texto blanco */
+    text-align: center;            /* Centra el texto */
+    padding: 20px;                 /* Espacio interno */
+    margin-top: 30px;              /* Separación del contenido */
+    font-size: 15px;               /* Tamaño del texto */
+    font-weight: 900;              /* Texto semi-bold */
+}
+
+/* Contenedor de iconos 01 */
+.footer-social1 {
+    margin-top: 10px;              /* Espacio sobre iconos */
+    display: flex;                 /* Coloca iconos en fila */
+    justify-content: center;       /* Centra iconos */
+    gap: 18px;                     /* Separación entre iconos */
+}
+
+/* Contenedor de iconos 02 */
+
+.footer-social2 {
+    margin-top: 10px;              /* Espacio sobre iconos */
+    display: flex;                 /* Coloca iconos en fila */
+    justify-content: center;       /* Centra iconos */
+    gap: 18px;                     /* Separación entre iconos */
+}
+
+
+/* Contenedor de iconos 03 */
+
+.footer-social3 {
+    margin-top: 10px;              /* Espacio sobre iconos */
+    display: flex;                 /* Coloca iconos en fila */
+    justify-content: center;       /* Centra iconos */
+    gap: 18px;                     /* Separación entre iconos */
+}
+
+
+
+
+
+/* Contenedor de iconos 05 */
+
+.footer-social5 {
+    margin-top: 10px;              /* Espacio sobre iconos */
+    display: flex;                 /* Coloca iconos en fila */
+    justify-content: center;       /* Centra iconos */
+    gap: 18px;                     /* Separación entre iconos */
+}
+/* Iconos individuales */
+.footer-social1 a {
+    width: 45px;                   /* Tamaño del círculo */
+    height: 45px;
+    background: #3399FF;             /* Fondo blanco de iconos */
+    border-radius: 50%;            /* Hace el círculo */
+    display: flex;                 /* Centra icono */
+    justify-content: center;       
+    align-items: center;
+    font-size: 22px;               /* Tamaño del icono */
+    color: #111;                   /* Color del icono */
+    transition: 0.3s;              /* Animación suave */
+}
+
+/* Efecto hover */
+.footer-social1 a:hover {
+    transform: scale(1.18);        /* Agranda icono */
+    background: limegreen;           /* Azul estilo app */
+    color: white;                  /* Icono blanco */
+}
+
+/* icono face */
+.footer-social2 a {
+    width: 45px;                   /* Tamaño del círculo */
+    height: 45px;
+    background: #1100FF;             /* Fondo blanco de iconos */
+    border-radius: 50%;            /* Hace el círculo */
+    display: flex;                 /* Centra icono */
+    justify-content: center;       
+    align-items: center;
+    font-size: 22px;               /* Tamaño del icono */
+    color: #111;                   /* Color del icono */
+    transition: 0.3s;              /* Animación suave */
+}
+
+/* Efecto hover */
+.footer-social2 a:hover {
+    transform: scale(1.18);        /* Agranda icono */
+    background: #1100FF;           /* Azul estilo app */
+    color: white;                  /* Icono blanco */
+}
+
+
+/* icono instagram */
+.footer-social3 a {
+    width: 45px;                   /* Tamaño del círculo */
+    height: 45px;
+    background: linear-gradient(180deg,#FF3366 0%, #C8C9D2 100%); /* fondo suave tipo 
+    border-radius: 50%;            /* Hace el círculo */
+    display: flex;                 /* Centra icono */
+    justify-content: center;       
+    align-items: center;
+    font-size: 22px;               /* Tamaño del icono */
+    color: #111;                   /* Color del icono */
+    transition: 0.3s;              /* Animación suave */
+    border-radius: 50%;
+}
+
+/* Efecto hover */
+.footer-social3 a:hover {
+    transform: scale(1.18);        /* Agranda icono */
+    background: linear-gradient(180deg,#FF3366 0%, #C8C9D2 100%); /* fondo suave tipo 
+    color: white;                  /* Icono blanco */
+    color: white;
+}
+
+
+
+/* icono titok */
+.footer-social5 a {
+    width: 45px;                   /* Tamaño del círculo */
+    height: 45px;
+    background: #050505;
+    border-radius: 50%;            /* Hace el círculo */
+    display: flex;                 /* Centra icono */
+    justify-content: center;       
+    align-items: center;
+    font-size: 22px;               /* Tamaño del icono */
+    color: white;                   /* Color del icono */
+    transition: 0.3s;              /* Animación suave */
+    border-radius: 50%;
+}
+
+/* Efecto hover */
+.footer-social5 a:hover {
+    transform: scale(1.18);        /* Agranda icono */
+    background: linear-gradient(180deg,black 0%, #C8C9D2 100%); /* fondo suave tipo 
+    color: white;                  /* Icono blanco */
+    color: white;
+}
+
+/* Contenedor general para poner los iconos en fila */
+.footer-icons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px; /* separación entre iconos */
+    margin-top: 15px;
+}
+
+    
+</style>
+
+
+
+
+<script>
+
+    /* =====================================================
+   CARGAR NOMBRE DEL USUARIO
+   ===================================================== */
+document.addEventListener("DOMContentLoaded", () => {
+    let nombre = localStorage.getItem("usuario");
+    if (!nombre) nombre = "Invitado";
+    document.getElementById("nombreUsuario").textContent = nombre;
+});
+
+/* =====================================================
+   SLIDER AUTOMÁTICO
+   ===================================================== */
+let index = 0;
+const slides = document.querySelectorAll(".slide");
+
+function showSlide(i) {
+    slides.forEach(s => s.classList.remove("active"));
+    slides[i].classList.add("active");
+}
+
+document.querySelector(".btn-next").onclick = () => {
+    index = (index + 1) % slides.length;
+    showSlide(index);
+};
+
+document.querySelector(".btn-prev").onclick = () => {
+    index = (index - 1 + slides.length) % slides.length;
+    showSlide(index);
+};
+
+setInterval(() => {
+    index = (index + 1) % slides.length;
+    showSlide(index);
+}, 3000);
+
+/*=================================
+    MOSTRAR / OCULTAR SUBMENÚ
+=================================*/
+function toggleMenu(id){
+    document.querySelectorAll('.submenu').forEach(s => s.classList.remove('show'));
+    document.getElementById(id).classList.toggle('show');
+}
+</script>
+
+</body>
+</html>

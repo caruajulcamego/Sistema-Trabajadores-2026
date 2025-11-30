@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Buscar y Listar Patrones</title>
+
+<!-- ICONOS FONT AWESOME -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+/* ===========================================================
+   CONTENEDOR PRINCIPAL (CUADRO BLANCO TIPO APP)
+   =========================================================== */
+.contenedor {
+    max-width: 430px;                 /* ancho tipo celular */
+    margin: 20px auto;                /* centrar en la pantalla */
+    background:#00FF99;                 /* fondo blanco moderno */
+    padding: 18px;                    /* espacio interno */
+    border-radius: 15px;              /* bordes redondeados estilo app */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);  /* sombra profesional */
+    font-family: Arial;               /* tipografía simple y limpia */
+}
+
+/* ===========================================================
+   TITULO
+   =========================================================== */
+.titulo {
+    text-align: center;               /* centrar texto */
+    font-size: 22px;                  /* tamaño grande */
+    font-weight: bold;                /* negrita */
+    color: crimson;                   /* azul profesional */
+    margin-bottom: 15px;
+    font-weight: 900;
+}
+
+/* ===========================================================
+   BUSCADOR
+   =========================================================== */
+.buscador-box {
+    display: flex;                    /* colocar input + botón a la par */
+    gap: 10px;                        /* separación */
+    margin-bottom: 15px;
+
+}
+
+.buscador-box input {
+    flex: 1;                          /* que ocupe todo el ancho */
+    padding: 12px;                    /* espacio interno */
+    border-radius: 10px;              /* bordes redondeados */
+    border: 1px solid yellow;           /* borde gris */
+    font-size: 16px;                  /* tamaño texto */
+    
+
+}
+
+/* ===========================================================
+   BOTONES GENERALES
+   =========================================================== */
+.boton {
+    width: 100%;                      /* ancho completo */
+    padding: 12px;                    /* espacio interno */
+    border-radius: 10px;              /* redondeado */
+    border: none;                     /* sin borde feo */
+    font-size: 17px;                  /* tamaño texto */
+    cursor: pointer;                  /* que sea clickeable */
+    margin-top: 10px;
+    display: flex;                    /* ícono + texto alineados */
+    align-items: center;
+    justify-content: center;
+    gap: 8px;                         /* espacio entre ícono y texto */
+}
+
+/* Botón buscar azul */
+.btn-buscar { background: #0d6efd; color: white; }
+
+/* Botón volver verde */
+.btn-volver { background: crimson; color: white; }
+
+/* ===========================================================
+   RESULTADO DE BÚSQUEDA
+   =========================================================== */
+.resultado {
+    padding: 12px;                    /* espacio interno */
+    border-radius: 10px;
+    background: #eef5ff;              /* azul suave */
+    border-left: 4px solid #0d6efd;   /* barra profesional */
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+.oculto { display: none; }
+
+/* ===========================================================
+   MENSAJE ERROR
+   =========================================================== */
+.no-encontrado {
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    color: #e74c3c;
+    background: #fde8e8;
+    margin-top: 10px;
+    font-size: 15px;
+}
+
+/* ===========================================================
+   TABLA DE LISTADO DE TRABAJADORES
+   =========================================================== */
+.tabla-box {
+    margin-top: 20px;                 /* separación */
+    width: 100%;
+    overflow-x: auto;                 /* SCROLL horizontal en celular */
+}
+
+table {
+    width: 130%;                      /* ancho completo */
+    border-collapse: collapse;        /* elimina espacios entre celdas */
+    font-size: 14px;                  /* tamaño amigable */
+}
+
+th {
+    background: #355C7D;              /* azul profesional */
+    color: #F8F2EF;
+    padding: 10px;                    /* espacio interno */
+    font-weight: bold;
+
+}
+
+td {
+    padding: 8px;                     /* espacio interno */
+    border-bottom: 1px solid #007F5F;    /* línea separadora */
+    background: #525252;
+    color: yellow;
+    font-weight: 800;
+    font-size: 14px;
+    font-family: cambria;
+}
+
+/* ===========================================================
+   RESPONSIVE CELULAR
+   =========================================================== */
+@media (max-width: 480px) {
+    .contenedor { width: 92%; }
+    .buscador-box { flex-direction: column; }
+    th, td { font-size: 13px; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+
+    <h2 class="titulo">Buscar Patron</h2>
+
+    <!-- BUSCADOR -->
+    <div class="buscador-box">
+        <input id="buscarTexto" type="text" placeholder="Buscar por nombre o apellido...">
+        
+        <button class="boton btn-buscar" onclick="buscarPatron()">
+            <i class="fas fa-search"></i> Buscar
+        </button>
+    </div>
+
+    <!-- RESULTADO -->
+    <div id="resultado" class="resultado oculto"></div>
+
+    <!-- MENSAJE NO ENCONTRADO -->
+    <div id="notFound" class="no-encontrado oculto">
+        <i class="fas fa-exclamation-circle"></i>
+        No existe un trabajador con ese nombre.
+    </div>
+
+    <!-- BOTÓN VOLVER -->
+    <button class="boton btn-volver" onclick="window.location.href='index.html'">
+        <i class="fas fa-arrow-left"></i> Volver al menú
+    </button>
+
+    <!-- ================================
+         LISTADO COMPLETO DE TRABAJADORES
+         ================================ -->
+    <h2 class="titulo" style="margin-top:25px;">Listado de Patrones</h2>
+
+    <div class="tabla-box">
+        <table id="tablaTrab">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombres</th>
+                    <th>Apellidos</th>
+                    <th>Celular</th>
+                    <th>Dirección</th>
+                    <th>DNI</th>
+                    
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+
+/* =======================================================
+   FUNCION BUSCAR TRABAJADOR
+   ======================================================= */
+function buscarPatron() {
+
+    let texto = document.getElementById("buscarTexto").value.trim().toLowerCase();
+    let res = document.getElementById("resultado");
+    let no = document.getElementById("notFound");
+
+    res.classList.add("oculto");
+    no.classList.add("oculto");
+
+    if (texto === "") {
+        no.innerHTML = "<i class='fas fa-exclamation-circle'></i> Escriba un nombre o apellido.";
+        no.classList.remove("oculto");
+        return;
+    }
+
+    let data = JSON.parse(localStorage.getItem("patrones")) || [];
+
+    let encontrado = data.find(t =>
+        t.nombres.toLowerCase().includes(texto) ||
+        t.apellidos.toLowerCase().includes(texto)
+    );
+
+    if (encontrado) {
+        res.innerHTML = `
+            <b>Código:</b> ${encontrado.id_patron}<br>
+            <b>Nombres:</b> ${encontrado.nombres}<br>
+            <b>Apellidos:</b> ${encontrado.apellidos}<br>
+            <b>Celular:</b> ${encontrado.celular}<br>
+             <b>Dirección:</b> ${encontrado.direccion}<br>
+            <b>DNI:</b> ${encontrado.dni}<br>
+           
+        `;
+        res.classList.remove("oculto");
+    } else {
+        no.classList.remove("oculto");
+    }
+}
+
+/* =======================================================
+   LISTAR TODOS LOS PATRONES
+   ======================================================= */
+function cargarTabla() {
+
+    let tbody = document.querySelector("#tablaTrab tbody");
+    tbody.innerHTML = "";
+
+    let data = JSON.parse(localStorage.getItem("patrones")) || [];
+
+    data.forEach(t => {
+        let row = `
+            <tr>
+                <td>${t.id_patron }</td>
+                <td>${t.nombres}</td>
+                <td>${t.apellidos}</td>
+                <td>${t.celular}</td>
+                <td>${t.direccion}</td>
+                <td>${t.dni}</td>
+            </tr>
+        `;
+        tbody.innerHTML += row;
+    });
+}
+
+cargarTabla(); // cargar tabla al iniciar
+
+</script>
+
+</body>
+</html>

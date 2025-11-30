@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login - Sistema de Trabajadores</title>
+
+  <!-- Font / Iconos -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- ===========================
+       ESTILOS (CSS)
+       =========================== -->
+ <style>
+    /* Reset y tipografía */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', Arial, sans-serif; /* tipografía moderna */
+      background: linear-gradient(180deg,#ADD8E6 0%, #90EE90 100%); /* fondo azul suave */
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* Contenedor centrado tipo app */
+    .login-wrap {
+      max-width: 420px;               /* ancho máximo del cuadro */
+      margin: 6vh auto;               /* centrado vertical y horizontal */
+      background:yellow;            /* fondo blanco del cuadro */
+      border-radius: 16px;            /* bordes redondeados */
+      padding: 28px;                  /* espacio interno */
+      box-shadow: 0 12px 30px rgba(10,60,120,0.12); /* sombra profesional */
+      overflow: hidden;
+    }
+
+    /* Encabezado */
+    .brand {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .brand h1 {
+      margin: 0;
+      color: #0C4A90;               /* azul profesional */
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .brand p {
+      margin: 6px 0 0 0;
+      color: #8B0000;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Formulario */
+    form { margin-top: 16px; }
+
+    label {
+      display:block;
+      font-size: 13px;
+      color: #000080;
+      margin-bottom: 6px;
+      font-weight: 800;
+    }
+
+    .input-group {
+      position: relative;         /* para posicionar icono y ojo */
+      margin-bottom: 16px;
+    }
+
+    .input-group i.left-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #0C4A90;
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 12px 40px 12px 36px;
+      border-radius: 10px;
+      border: 1px solid crimson;
+      font-size: 17px;
+      outline: none;
+      color: #0b2b4a;
+      background: #ADD8E6;
+      transition: box-shadow .15s, transform .12s;
+    }
+
+    .input-group input:focus, .input-group select:focus {
+      box-shadow: 0 6px 18px rgba(12,74,144,0.08);
+      border-color: #b8d6ff;
+      transform: translateY(-1px);
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 40px 12px 36px;  /* espacio para iconos izquierda/derecha */
+      border-radius: 10px;
+      border: 1px solid crimson;
+      font-size: 17px;
+      outline: none;
+      color: #0b2b4a;
+      background: #ADD8E6;
+      transition: box-shadow .15s, transform .12s;
+    }
+
+    .input-group input:focus {
+      box-shadow: 0 6px 18px rgba(12,74,144,0.08);
+      border-color: #b8d6ff;
+      transform: translateY(-1px);
+    }
+
+
+
+    /* icono ojo (mostrar contraseña) */
+    .toggle-pass {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: #0C4A90;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background .12s, transform .08s;
+    }
+    .toggle-pass:active { transform: translateY(-50%) scale(.96); }
+
+    /* Grupo de botones */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      flex: 1 1 auto;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform .12s, box-shadow .12s;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-ingresar {
+      background: linear-gradient(180deg,#0C4A90,#08346b);
+      color: white;
+      box-shadow: 0 8px 18px rgba(12,74,144,0.18);
+    }
+
+    .btn-limpiar {
+      background:#A0522D;
+      color: white;
+      border: 1px solid #d6e6ff;
+    }
+
+    .btn-salir {
+      background: linear-gradient(180deg,#e65a5a,#c62828);
+      color: white;
+      box-shadow: 0 6px 16px rgba(198,40,40,0.14);
+    }
+
+    /* Link registrarse */
+    .register {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 14px;
+      color: black;
+      font-weight: 600;
+    }
+    .register a {
+      color: #000080;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    /* Mensaje de ayuda/errores inline */
+    .help {
+      font-size: 13px;
+      color: #b02a2a;
+      margin-top: 6px;
+      display: none; /* por defecto oculto; mostramos con JS si hace falta */
+    }
+
+    /* Responsive: reducir márgenes en móviles pequeños */
+    @media (max-width:420px) {
+      .login-wrap { margin: 4vh 12px; padding: 20px; }
+      .btn { font-size: 14px; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-wrap">
+    <div class="brand">
+      <h1>Sistema de Trabajadores</h1>
+      <p>Acceso seguro — Solo trabajadores registrados</p>
+    </div>
+
+    <!-- FORMULARIO LOGIN -->
+    <form id="formLogin" autocomplete="off" novalidate>
+
+      <!-- NOMBRE (COMBO) -->
+      <div class="input-group">
+        <i class="fas fa-user left-icon"></i>
+        <select id="nombreLogin">
+          <option value="">Seleccione trabajador...</option>
+        </select>
+      </div>
+
+      <!-- CLAVE -->
+      <div class="input-group">
+        <label for="clave">Clave</label>
+        <i class="fa fa-lock left-icon"></i>
+        <input id="clave" type="password" placeholder="Ingrese su contraseña" required>
+        <span class="toggle-pass" id="togglePass">
+          <i class="fa fa-eye"></i>
+        </span>
+      </div>
+
+      <div id="msgHelp" class="help"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-ingresar" id="btnIngresar">Ingresar</button>
+        <button type="button" class="btn btn-limpiar" id="btnLimpiar">Limpiar</button>
+        <button type="button" class="btn btn-salir" id="btnSalir">Salir</button>
+      </div>
+
+      <p class="register">¿No tienes cuenta? <a href="Registrar Trabajador.html">Registrarse</a></p>
+
+    </form>
+  </div>
+
+  <!-- =========================
+       JAVASCRIPT
+       ========================= -->
+  <script>
+
+    // CORREGIDO → select correcto
+    const nombreLogin = document.getElementById('nombreLogin');
+    const claveEl = document.getElementById('clave');
+    const msgHelp = document.getElementById('msgHelp');
+
+    const btnIngresar = document.getElementById('btnIngresar');
+    const btnLimpiar = document.getElementById('btnLimpiar');
+    const btnSalir = document.getElementById('btnSalir');
+
+    // Mostrar / ocultar contraseña
+    document.getElementById('togglePass').addEventListener('click', () => {
+      if (claveEl.type === 'password') {
+        claveEl.type = 'text';
+        togglePass.innerHTML = '<i class="fa fa-eye-slash"></i>';
+      } else {
+        claveEl.type = 'password';
+        togglePass.innerHTML = '<i class="fa fa-eye"></i>';
+      }
+    });
+
+    // Limpiar
+    btnLimpiar.addEventListener('click', () => {
+      nombreLogin.value = '';
+      claveEl.value = '';
+      msgHelp.textContent = '';
+      msgHelp.style.display = 'none';
+    });
+
+    // Salir
+    btnSalir.addEventListener('click', () => {
+      Swal.fire({
+        icon: 'warning',
+        title: '¿Desea salir?',
+        showCancelButton: true,
+        confirmButtonText: 'Sí',
+      }).then(r => {
+        if (r.isConfirmed) window.location.href = "index.html";
+      });
+    });
+
+    // =============================
+    // LOGIN FUNCIONAL
+    // =============================
+    btnIngresar.addEventListener('click', async () => {
+
+      let nombre = nombreLogin.value.trim();
+      let clave = claveEl.value.trim();
+
+      if (!nombre || !clave) {
+        await Swal.fire({ icon:'error', title:'Complete los campos' });
+        return;
+      }
+
+      let lista = JSON.parse(localStorage.getItem("trabajadores")) || [];
+
+      // CORREGIDO → en registro usas t.nombres y t.clave
+      let encontrado = lista.find(t =>
+        t.nombres.toLowerCase() === nombre.toLowerCase() &&
+        t.clave === clave
+      );
+
+      if (encontrado) {
+        await Swal.fire({ icon:'success', title:'Bienvenido '+encontrado.nombres });
+        localStorage.setItem("usuario", encontrado.nombres);
+        window.location.href = "index.html";
+      } else {
+        Swal.fire({ icon:'error', title:'Datos incorrectos' });
+      }
+    });
+
+    // =============================
+    // CARGAR COMBO AUTOMÁTICO
+    // =============================
+    document.addEventListener("DOMContentLoaded", () => {
+      let lista = JSON.parse(localStorage.getItem("trabajadores")) || [];
+
+      lista.forEach(t => {
+        let op = document.createElement("option");
+
+        // CORREGIDO → usar t.nombres (tu registro guarda ese campo)
+        op.value = t.nombres;
+        op.textContent = t.nombres;
+
+        nombreLogin.appendChild(op);
+      });
+    });
+
+  </script>
+</body>
+</html>

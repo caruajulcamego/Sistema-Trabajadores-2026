@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registrar Patrón</title>
+
+  <!-- SweetAlert2 (mensajes modernos) -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Font Awesome para iconos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- =====================
+       ESTILOS (UN SOLO BLOQUE)
+       Cada línea tiene comentario breve explicando para qué sirve
+       ===================== -->
+  <style>
+    /* ---------- Reset / caja ---------- */
+    * { box-sizing: border-box; margin:0; padding:0; } /* evita que padding/margin afecten layout */
+
+    /* ---------- Body / fondo ---------- */
+    body {
+      font-family: 'Poppins', Arial, sans-serif; /* fuente moderna y legible */
+      background: linear-gradient(180deg,#A1F2CE 0%, #C8C9D2 100%); /* fondo suave tipo app */
+      color: #001EFF;font-weight: 800; /* color principal del texto */
+      -webkit-font-smoothing:antialiased; /* suaviza tipografía en webkit */
+      line-height: 1.3; /* altura de línea cómoda */
+      padding: 18px; /* padding exterior para móviles */
+    }
+
+    /* ---------- Contenedor principal ---------- */
+    .wrap {
+      max-width: 1100px; /* ancho máximo para escritorio */
+      margin: 18px auto; /* centrado horizontal */
+      background: linear-gradient(180deg,#000044,#EB2D4A); /* tarjeta con degradado */
+      border-radius: 14px; /* esquinas redondeadas */
+      box-shadow: 0 16px 40px rgba(8,40,30,0.12); /* sombra suave profesional */
+      overflow: hidden; /* recorta hijos que salgan de la tarjeta */
+
+    }
+
+    /* ---------- Cabecera de la tarjeta ---------- */
+    .card-head {
+      padding: 18px 22px; /* padding interno */
+      display:flex; /* layout en fila */
+      align-items:center; /* centra verticalmente */
+      gap:16px; /* espacio entre items */
+      background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(0,0,0,0.04)); /* sutil overlay */
+    }
+    .brand {
+      display:flex; align-items:center; gap:12px; /* icono + texto */
+    }
+    .brand .logo {
+      width:56px; height:56px; border-radius:10px; object-fit:cover; box-shadow:0 4px 12px rgba(0,0,0,0.18); /* logo */
+    }
+    .brand h1 { font-size:20px; color:#E6FFF6; margin:0; font-weight:800; } /* título */
+    .brand p { margin:0; font-size:12px; color:#BEEAD8; font-weight:600; } /* subtítulo */
+
+    /* ---------- Layout: formulario arriba, tabla abajo ---------- */
+    .card-body { padding: 18px 22px 28px 22px; } /* espacio interior general */
+
+    /* ---------- Form Grid (2 columnas desktop / 1 columna móvil) ---------- */
+    form.grid {
+      display: grid; /* usar grid para columnas */
+      grid-template-columns: repeat(2, 1fr); /* 2 columnas por defecto */
+      gap: 12px; /* espacio entre campos */
+      align-items: end; /* alinear botones con inputs */
+      margin-bottom: 14px; /* separación con la tabla */
+    }
+
+    /* columna completa (usa .col-full en elementos que deben ocupar 2 columnas) */
+    .col-full { grid-column: 1 / -1; } /* ocupa todas las columnas del grid */
+
+    /* ---------- Labels ---------- */
+    label.small {
+      display:block; /* etiqueta en bloque */
+      font-size:14px; /* tamaño legible */
+      font-weight:700; /* negrita */
+      color:yellow; /* color claro sobre el fondo */
+      margin-bottom:6px; /* espacio abajo */
+    }
+
+    /* ---------- Inputs estilo app ---------- */
+    .input {
+      width:100%; /* ocupa ancho de la columna */
+      padding:12px 14px; /* espacio interno cómodo */
+      border-radius:10px; /* bordes suaves */
+      border: 2px solid rgba(255,255,255,0.12); /* borde sutil */
+      background: rgba(255,255,255,0.95); /* fondo claro para inputs */
+      font-size:15px; /* tamaño de texto */
+      color:#000040; /* color de texto dentro del input */
+      outline: none; /* sin outline por defecto */
+      transition: box-shadow .12s ease, transform .08s ease; /* animación pequeña */
+      font-weight: 800;
+    }
+    .input:focus { box-shadow: 0 8px 20px rgba(0,0,0,0.08); transform: translateY(-2px); border-color: #7AE2BF; } /* foco visual */
+
+    /* ---------- Botones fila ---------- */
+    .actions {
+      display:flex; /* fila de botones */
+      gap:10px; /* separación entre botones */
+      align-items:center;
+    }
+    .btn {
+      display:inline-flex; /* para icon + texto */
+      align-items:center;
+      gap:8px; /* espacio icon-texto */
+      padding:10px 14px; /* padding */
+      border-radius:10px; /* esquinas */
+      border:none; /* sin borde */
+      cursor:pointer; /* cursor mano */
+      font-weight:800; /* texto fuerte */
+      font-size:14px;
+      color: white;
+      transition: transform .08s ease, box-shadow .12s ease;
+    }
+    .btn:active { transform: translateY(1px); } /* efecto al pulsar */
+
+    .btn-save { background: linear-gradient(180deg,#0DB07A,#0B8B60); box-shadow: 0 8px 24px rgba(11,139,96,0.14); }
+    .btn-clear { background: #F0F0F0; color:#0B5B40; font-weight:700; border:2px solid rgba(0,0,0,0.04); }
+    .btn-delete { background: linear-gradient(180deg,#FF6B6B,#C62828); box-shadow: 0 6px 18px rgba(198,40,40,0.12); }
+    .btn-clearvolver{
+      background: #FFEA00; color:#0B5B40; font-weight:900; border:2px solid rgba(0,0,0,0.04);
+    }
+
+    /* icon style inside buttons */
+    .btn i { font-size:16px; }
+
+    /* ---------- Mensajes de ayuda/errores inline ---------- */
+    .help {
+      font-size:13px; /* tamaño pequeño */
+      color:#FFF3A6; /* amarillo pálido para contraste */
+      display:none; /* se muestra por JS cuando necesario */
+      margin-top:6px; /* separación del input */
+    }
+
+    /* ---------- Tabla de listado ---------- */
+    .list-wrap {
+      background: linear-gradient(180deg,#D3E7EE,#E9FFF0); /* fondo claro */
+      padding:14px;
+      border-radius:10px;
+      box-shadow: 0 10px 30px rgba(6,41,34,0.06);
+      overflow:auto; /* permite scroll si es necesario */
+    }
+
+    table {
+      width:100%; /* ocupa todo el contenedor */
+      border-collapse:collapse; /* elimina gaps */
+      min-width: 720px; /* evita que se comprima demasiado en desktop */
+    }
+
+    th, td {
+      padding:10px 12px; /* espacio en celdas */
+      text-align:left; /* alineación de texto */
+      border-bottom:1px solid rgba(11,91,64,0.06); /* separador */
+      font-size:14px;
+    }
+
+    thead th {
+      background: #0B8B60; /* cabecera verde */
+      color: #F0FFF8; /* texto claro */
+      font-weight:800;
+      position: sticky; top:0; z-index:2; /* queda fija si se hace scroll */
+    }
+
+    tbody tr:hover { background: rgba(11,139,96,0.04); } /* hover fila */
+
+    .actions-td { display:flex; gap:8px; } /* acciones en la celda */
+    .icon-btn {
+      padding:8px; border-radius:8px; border:none; cursor:pointer; font-size:14px;
+      display:inline-flex; align-items:center; justify-content:center;
+    }
+    .icon-edit { background:#fff9f0; color:#0B8B60; border:1px solid #f0e7df; }
+    .icon-delete { background:#fff5f5; color:#c62828; border:1px solid #ffd6d6; }
+
+    /* ---------- Totales y cabecera inferior ---------- */
+    .summary {
+      display:flex; justify-content:space-between; align-items:center; margin:10px 0 0 0;
+      gap:12px;
+    }
+    .badge { background:#0B8B60; color:white; padding:8px 12px; border-radius:999px; font-weight:800; box-shadow:0 6px 18px rgba(11,139,96,0.12); }
+
+    /* ---------- Responsive: móviles ---------- */
+    @media (max-width: 760px) {
+      form.grid { grid-template-columns: 1fr; } /* 1 columna en móvil */
+      .col-full { grid-column: auto; } /* col-full se adapta */
+      .brand h1 { font-size:18px; } /* título más pequeño */
+      .brand p { display:none; } /* ocultar subtítulo si hace falta */
+      table { min-width: 600px; } /* tabla más flexible en móviles */
+      .btn { font-size:14px; padding:10px 12px; } /* botones tamaño móvil */
+    }
+
+    /* ---------- Pequeños ajustes visuales ---------- */
+    .muted { color: rgba(6,41,34,0.6); font-weight:700; }
+    a.link { color:#093; text-decoration:none; font-weight:700; }
+  </style>
+</head>
+<body>
+
+  <div class="wrap" role="region" aria-label="Registrar patrón">
+    <!-- CABECERA -->
+    <div class="card-head">
+      <div class="brand" aria-hidden="false">
+        <img src="logo.jpg" alt="logo" class="logo">
+        <div>
+          <h1>Registro de Patrones</h1>
+          <p>Administra tus patrones — rápido y seguro</p>
+        </div>
+      </div>
+      <div style="margin-left:auto; display:flex; gap:10px; align-items:center;">
+        <button class="btn btn-clearvolver" id="btnBack" title="Volver al menú"><i class="fa fa-arrow-left"></i> Volver</button>
+        
+      </div>
+    </div>
+
+    <div class="card-body">
+      <!-- FORMULARIO -->
+      <form id="formPatron" class="grid" onsubmit="return false;" aria-label="Formulario de registro de patrón">
+        <!-- CÓDIGO (auto) -->
+        <div class="col-full">
+          <label class="small" for="id_patron">Código</label>
+          <input id="id_patron" class="input" readonly aria-readonly="true" aria-label="Código del patrón">
+        </div>
+
+        <!-- NOMBRES -->
+        <div>
+          <label class="small" for="nombres">Nombres</label>
+          <input id="nombres" class="input" type="text" placeholder="Nombres completos" autocomplete="given-name" required>
+        </div>
+
+        <!-- APELLIDOS -->
+        <div>
+          <label class="small" for="apellidos">Apellidos</label>
+          <input id="apellidos" class="input" type="text" placeholder="Apellidos" autocomplete="family-name" required>
+        </div>
+
+        <!-- CELULAR -->
+        <div>
+          <label class="small" for="celular">Celular</label>
+          <input id="celular" class="input" type="text" inputmode="numeric" maxlength="9" placeholder="9 dígitos" aria-describedby="celHelp">
+          <div id="celHelp" class="help">Ingrese 9 números (solo dígitos)</div>
+        </div>
+
+        <!-- DNI -->
+        <div>
+          <label class="small" for="dni">DNI</label>
+          <input id="dni" class="input" type="text" inputmode="numeric" maxlength="8" placeholder="8 dígitos" aria-describedby="dniHelp">
+          <div id="dniHelp" class="help">Ingrese 8 números (solo dígitos)</div>
+        </div>
+
+        <!-- DIRECCIÓN (col-full) -->
+        <div class="col-full">
+          <label class="small" for="direccion">Dirección</label>
+          <input id="direccion" class="input" type="text" placeholder="Dirección completa">
+        </div>
+
+        <!-- BOTONES -->
+        <div class="col-full actions">
+          <button class="btn btn-save" id="btnGuardar" type="button"><i class="fa fa-floppy-disk"></i> Registrar</button>
+          <button class="btn btn-clear" id="btnLimpiar" type="button"><i class="fa fa-broom"></i> Limpiar</button>
+          <button class="btn btn-delete" id="btnEliminarSel" type="button"><i class="fa fa-trash"></i> Eliminar seleccionado</button>
+        </div>
+      </form>
+
+      <!-- LISTADO -->
+      <div class="list-wrap" role="region" aria-label="Listado de patrones">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px;">
+          <div class="muted">Listado de patrones</div>
+          <style>
+            .muted{
+              color: red;
+            }
+          </style>
+          <div class="summary">
+            <div class="badge" id="totalCount">0</div>
+          </div>
+        </div>
+
+        <div style="overflow:auto;">
+          <table id="tabla">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nombres</th>
+                <th>Apellidos</th>
+                <th>DNI</th>
+                <th>Celular</th>
+                <th>Dirección</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div> <!-- card-body -->
+  </div> <!-- wrap -->
+
+  <!-- =========================
+       JAVASCRIPT (funcionalidad)
+       ========================= -->
+  <script>
+    /* ===== Referencias a DOM ===== */
+    const idEl = document.getElementById('id_patron');
+    const nombresEl = document.getElementById('nombres');
+    const apellidosEl = document.getElementById('apellidos');
+    const celularEl = document.getElementById('celular');
+    const dniEl = document.getElementById('dni');
+    const direccionEl = document.getElementById('direccion');
+
+    const btnGuardar = document.getElementById('btnGuardar');
+    const btnLimpiar = document.getElementById('btnLimpiar');
+    const btnEliminarSel = document.getElementById('btnEliminarSel');
+    const btnBack = document.getElementById('btnBack');
+
+    const tablaBody = document.querySelector('#tabla tbody');
+    const totalCount = document.getElementById('totalCount');
+
+    const HELP_CEL = document.getElementById('celHelp');
+    const HELP_DNI = document.getElementById('dniHelp');
+
+    let editIndex = -1; // guarda índice seleccionado para editar/eliminar
+
+    /* ===== Helpers storage ===== */
+    function loadList(){ try { return JSON.parse(localStorage.getItem('patrones')||'[]'); } catch(e){ return []; } }
+    function saveList(list){ localStorage.setItem('patrones', JSON.stringify(list)); }
+
+    /* ===== Generar código PAT### ===== */
+    function generarCodigo(){
+      const list = loadList();
+      if(list.length === 0) return 'PAT001';
+      // tomar último id si existe
+      const last = list[list.length-1].id_patron || list[list.length-1].codigo || '';
+      const match = (last.match(/\d+/) || ['0'])[0];
+      let n = parseInt(match,10) || list.length;
+      n = n + 1;
+      return 'PAT' + String(n).padStart(3,'0');
+    }
+
+    /* ===== Validaciones ===== */
+    function validarDNI(v){ return /^\d{8}$/.test(v); }
+    function validarCel(v){ return /^\d{9}$/.test(v); }
+
+    /* ===== Render Tabla ===== */
+    function render(){
+      const list = loadList();
+      tablaBody.innerHTML = '';
+      list.forEach((p, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${p.id_patron || ''}</td>
+          <td>${escapeHtml(p.nombres||'')}</td>
+          <td>${escapeHtml(p.apellidos||'')}</td>
+          <td>${p.dni||''}</td>
+          <td>${p.celular||''}</td>
+          <td>${escapeHtml(p.direccion||'')}</td>
+          <td class="actions-td">
+            <button class="icon-btn icon-edit" data-i="${i}" title="Editar"><i class="fa fa-pen"></i></button>
+            <button class="icon-btn icon-delete" data-i="${i}" title="Eliminar"><i class="fa fa-trash"></i></button>
+          </td>
+        `;
+        tablaBody.appendChild(tr);
+      });
+
+      totalCount.textContent = list.length;
+
+      // eventos botones edit/delete
+      document.querySelectorAll('.icon-edit').forEach(b => b.addEventListener('click', e => {
+        const i = parseInt(e.currentTarget.dataset.i,10);
+        editar(i);
+      }));
+      document.querySelectorAll('.icon-delete').forEach(b => b.addEventListener('click', e => {
+        const i = parseInt(e.currentTarget.dataset.i,10);
+        confirmarEliminar(i);
+      }));
+    }
+
+    /* ===== Escapar HTML simple para evitar inyección visual ===== */
+    function escapeHtml(str){
+      return String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    }
+
+    /* ===== Reset formulario ===== */
+    function resetForm(){
+      editIndex = -1;
+      idEl.value = generarCodigo();
+      nombresEl.value = '';
+      apellidosEl.value = '';
+      celularEl.value = '';
+      dniEl.value = '';
+      direccionEl.value = '';
+      HELP_CEL.style.display = 'none';
+      HELP_DNI.style.display = 'none';
+      btnGuardar.innerHTML = '<i class="fa fa-floppy-disk"></i> Registrar';
+      // focusear en nombres para mejor UX
+      nombresEl.focus();
+    }
+
+    /* ===== Confirmar eliminado (SweetAlert2) ===== */
+    function confirmarEliminar(i){
+      const list = loadList();
+      const p = list[i];
+      if(!p) return;
+      Swal.fire({
+        icon: 'warning',
+        title: 'Eliminar patrón',
+        html: `¿Eliminar a <b>${escapeHtml(p.nombres)} ${escapeHtml(p.apellidos)}</b>?`,
+        showCancelButton:true,
+        confirmButtonText:'Sí, eliminar',
+        cancelButtonText:'Cancelar',
+        confirmButtonColor:'#c62828'
+      }).then(res=>{
+        if(res.isConfirmed){
+          list.splice(i,1);
+          saveList(list);
+          render();
+          resetForm();
+          Swal.fire({icon:'success', title:'Eliminado', timer:900, showConfirmButton:false});
+        }
+      });
+    }
+
+    /* ===== Editar: rellenar formulario ===== */
+    function editar(i){
+      const list = loadList();
+      const p = list[i];
+      if(!p) return;
+      editIndex = i;
+      idEl.value = p.id_patron || generarCodigo();
+      nombresEl.value = p.nombres || '';
+      apellidosEl.value = p.apellidos || '';
+      celularEl.value = p.celular || '';
+      dniEl.value = p.dni || '';
+      direccionEl.value = p.direccion || '';
+      btnGuardar.innerHTML = '<i class="fa fa-save"></i> Guardar cambios';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    /* ===== Guardar / Registrar ===== */
+    btnGuardar.addEventListener('click', ()=>{
+      const nombres = nombresEl.value.trim();
+      const apellidos = apellidosEl.value.trim();
+      const dni = dniEl.value.trim();
+      const celular = celularEl.value.trim();
+      const direccion = direccionEl.value.trim();
+
+      // validaciones
+      if(!nombres){ Swal.fire({icon:'error', title:'Falta nombres'}); nombresEl.focus(); return; }
+      if(!apellidos){ Swal.fire({icon:'error', title:'Falta apellidos'}); apellidosEl.focus(); return; }
+      if(dni && !validarDNI(dni)){ HELP_DNI.style.display='block'; Swal.fire({icon:'error', title:'DNI inválido', text:'DNI debe tener 8 dígitos numéricos.'}); dniEl.focus(); return; }
+      if(celular && !validarCel(celular)){ HELP_CEL.style.display='block'; Swal.fire({icon:'error', title:'Celular inválido', text:'Celular debe tener 9 dígitos numéricos.'}); celularEl.focus(); return; }
+
+      const list = loadList();
+
+      const obj = {
+        id_patron: idEl.value || generarCodigo(),
+        nombres, apellidos, dni, celular, direccion
+      };
+
+      if(editIndex === -1){
+        // evitar DNI duplicado
+        if(dni && list.some(x=> x.dni === dni)){
+          Swal.fire({icon:'error', title:'DNI duplicado', text:'Ya existe un patrón con ese DNI.'});
+          return;
+        }
+        list.push(obj);
+        saveList(list);
+        Swal.fire({icon:'success', title:'Registrado', timer:900, showConfirmButton:false});
+      } else {
+        // actualizar: verificar duplicado entre otros
+        if(dni){
+          const dup = list.findIndex((x, idx)=> x.dni === dni && idx !== editIndex);
+          if(dup !== -1){
+            Swal.fire({icon:'error', title:'DNI duplicado', text:'Otro patrón ya tiene ese DNI.'});
+            return;
+          }
+        }
+        list[editIndex] = obj;
+        saveList(list);
+        Swal.fire({icon:'success', title:'Actualizado', timer:800, showConfirmButton:false});
+        editIndex = -1;
+      }
+
+      resetForm();
+      render();
+    });
+
+    /* ===== Limpiar ===== */
+    btnLimpiar.addEventListener('click', ()=> resetForm());
+
+    /* ===== Eliminar seleccionado (usa editIndex) ===== */
+    btnEliminarSel.addEventListener('click', ()=>{
+      if(editIndex === -1){
+        Swal.fire({icon:'info', title:'Nada seleccionado', text:'Selecciona un patrón de la lista para eliminar.'});
+        return;
+      }
+      confirmarEliminar(editIndex);
+    });
+
+    /* ===== Input: permitir solo números y longitud máxima ===== */
+    dniEl.addEventListener('input', (e)=>{
+      e.target.value = e.target.value.replace(/\D/g,'').slice(0,8);
+      HELP_DNI.style.display = (e.target.value.length > 0 && e.target.value.length < 8) ? 'block' : 'none';
+    });
+    celularEl.addEventListener('input', (e)=>{
+      e.target.value = e.target.value.replace(/\D/g,'').slice(0,9);
+      HELP_CEL.style.display = (e.target.value.length > 0 && e.target.value.length < 9) ? 'block' : 'none';
+    });
+
+    /* ===== Botón volver al menú (puedes modificar la URL) ===== */
+    btnBack.addEventListener('click', ()=> {
+      // Cambia 'index.html' si tu menú está en otro archivo
+      window.location.href = 'index.html';
+    });
+
+    /* ===== Inicialización ===== */
+    document.addEventListener('DOMContentLoaded', ()=>{
+      resetForm();
+      render();
+    });
+
+  </script>
+</body>
+</html>
